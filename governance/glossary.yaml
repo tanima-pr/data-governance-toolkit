@@ -1,0 +1,72 @@
+# Business metadata for the data catalog.
+#
+# Data personas (the roles a bank's governance model assigns):
+#   data_owner   - accountable for the data: approves access, sets retention, signs off on quality.
+#                  A business leader, not IT.
+#   data_steward - looks after the data day to day: keeps definitions current, triages quality
+#                  issues, answers questions about meaning.
+#   data_consumer - anyone who uses the data, within the access their role allows.
+#
+# Owners and stewards are roles, not people, so the catalog stays right when people move.
+# All data in this project is synthetic.
+
+source_system: "Synthetic policy admin system (src/generate_data.py)"
+
+terms:
+  Customer: A person who holds or has held at least one insurance policy.
+  Policy: A contract that covers a customer for a product (Auto, Home, Life or Travel) for one year.
+  Premium: The amount a customer pays for a policy's cover, stated per year.
+  Claim: A customer's request for payment under a policy after a loss.
+  Adjuster: The employee who investigates a claim and decides how much is paid.
+  Retention period: How long a record must be kept after a trigger event (such as a claim closing) before it is disposed of.
+  Disposition: What happens to a record at the end of its retention period - archived or deleted, with an audit log entry.
+
+tables:
+  customers:
+    description: One row per customer record. Holds the personal details used to contact and identify customers.
+    data_owner: Head of Customer Operations
+    data_steward: Customer Data Steward
+    grain: one row per customer_id
+    columns:
+      customer_id: Unique identifier for a customer record. Primary key.
+      full_name: Customer's full legal name.
+      email: Customer's email address, used for policy documents and notices.
+      phone: Customer's main phone number.
+      date_of_birth: Customer's date of birth. Used for age-based pricing and identity checks.
+      postal_code: Postal code of the customer's mailing address.
+      province: Two-letter code of the province or territory the customer lives in.
+      created_date: Date the customer record was created.
+
+  policies:
+    description: One row per policy. Links each policy to the customer who holds it.
+    data_owner: Head of Underwriting
+    data_steward: Policy Data Steward
+    grain: one row per policy_id
+    columns:
+      policy_id: Unique identifier for a policy. Primary key.
+      customer_id: The customer who holds the policy. References customers.customer_id.
+      product: Line of business the policy belongs to (Auto, Home, Life or Travel).
+      annual_premium: Premium charged for one year of cover, in Canadian dollars.
+      start_date: Date cover begins.
+      end_date: Date cover ends (one year after start_date).
+
+  claims:
+    description: One row per claim made against a policy.
+    data_owner: Head of Claims
+    data_steward: Claims Data Steward
+    grain: one row per claim_id
+    columns:
+      claim_id: Unique identifier for a claim. Primary key.
+      policy_id: The policy the claim is made under. References policies.policy_id.
+      opened_date: Date the claim was reported.
+      closed_date: Date the claim was settled or closed. Starts the retention clock.
+      amount: Amount paid or reserved for the claim, in Canadian dollars.
+      adjuster_notes: Free-text notes written by the adjuster. May contain personal or health details.
+
+lineage:
+  - from: customers.customer_id
+    to: policies.customer_id
+    relationship: one customer has many policies
+  - from: policies.policy_id
+    to: claims.policy_id
+    relationship: one policy has many claims

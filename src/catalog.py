@@ -1,0 +1,208 @@
+"""Day 3: build a metadata catalog from business and technical metadata.
+
+Business metadata comes from governance/glossary.yaml (definitions, data owner, data steward).
+Technical metadata is profiled from the database (type, % missing, distinct values, range).
+Sensitivity comes from governance/classification_review.csv: the reviewed label if a person
+has reviewed the column, otherwise the classifier's suggestion, marked as unreviewed.
+
+Outputs
+    governance/catalog.md    readable catalog page (renders on GitHub)
+    governance/catalog.json  the same data for the Day 5 dashboard
+
+Exits with status 1 if any column is missing a description, owner, steward or sensitivity
+label, so CI fails when the catalog falls behind the data.
+
+Usage
+    python3 src/catalog.py
+"""
+import csv
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+import duckdb
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+DB_PATH = ROOT / "data" / "governance.duckdb"
+GLOSSARY_PATH = ROOT / "governance" / "glossary.yaml"
+REVIEW_PATH = ROOT / "governance" / "classification_review.csv"
+CATALOG_MD = ROOT / "governance" / "catalog.md"
+CATALOG_JSON = ROOT / "governance" / "catalog.json"
+
+# A catalog shouldn't leak the data it describes. Ranges (min/max) are shown only for numbers
+# and dates, and never for Restricted columns. Min/max of text would expose real values.
+HIDE_RANGE_FOR = {"Restricted"}
+RANGE_TYPES = ("DATE", "TIMESTAMP", "DOUBLE", "DECIMAL", "INTEGER", "BIGINT", "FLOAT")
+
+
+def load_glossary(path: Path = GLOSSARY_PATH) -> dict:
+    with path.open() as f:
+        return yaml.safe_load(f)
+
+
+def load_labels(path: Path = REVIEW_PATH) -> dict:
+    """Return {(table, column): (label, reviewed?)}; the reviewed label wins over the suggestion."""
+    if not path.exists():
+        return {}
+    labels = {}
+    with path.open(newline="") as f:
+        for r in csv.DictReader(f):
+            reviewed = bool(r.get("reviewed_label"))
+            labels[(r["table_name"], r["column_name"])] = (
+                r["reviewed_label"] if reviewed else r["suggested_label"], reviewed)
+    return labels
+
+
+def profile_column(con, table: str, column: str) -> dict:
+    total, missing, distinct, lo, hi = con.execute(f'''
+        select count(*), count(*) - count("{column}"), count(distinct "{column}"),
+               min("{column}"), max("{column}") from {table}''').fetchone()
+    return {"row_count": total,
+            "pct_missing": round(100 * missing / total, 2) if total else 0.0,
+            "distinct_values": distinct,
+            "min": lo, "max": hi}
+
+
+def build_catalog(con, glossary: dict, labels: dict) -> list[dict]:
+    db_columns = con.execute("""
+        select table_name, column_name, data_type from information_schema.columns
+        where table_schema = 'main' order by table_name, ordinal_position""").fetchall()
+    tables = glossary.get("tables", {})
+    entries = []
+    for table, column, dtype in db_columns:
+        t = tables.get(table, {})
+        label, reviewed = labels.get((table, column), ("", False))
+        entry = {
+            "table": table, "column": column, "data_type": dtype,
+            "description": (t.get("columns") or {}).get(column, ""),
+            "data_owner": t.get("data_owner", ""),
+            "data_steward": t.get("data_steward", ""),
+            "sensitivity": label,
+            "sensitivity_reviewed": reviewed,
+            "source": glossary.get("source_system", ""),
+        }
+        entry.update(profile_column(con, table, column))
+        if label in HIDE_RANGE_FOR:
+            entry["min"] = entry["max"] = "(hidden)"
+        elif not dtype.upper().startswith(RANGE_TYPES):
+            entry["min"] = entry["max"] = None
+        entries.append(entry)
+    return entries
+
+
+def check_completeness(entries: list[dict], glossary: dict) -> list[str]:
+    problems = []
+    for e in entries:
+        name = f"{e['table']}.{e['column']}"
+        for field in ("description", "data_owner", "data_steward", "sensitivity"):
+            if not e[field]:
+                problems.append(f"{name}: missing {field}")
+    # Glossary entries that no longer match a real column are stale documentation.
+    actual = {(e["table"], e["column"]) for e in entries}
+    for table, t in glossary.get("tables", {}).items():
+        for column in (t.get("columns") or {}):
+            if (table, column) not in actual:
+                problems.append(f"{table}.{column}: in glossary but not in the database")
+    return problems
+
+
+def _fmt(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        return f"{value:,.2f}"
+    return str(value)
+
+
+def render_markdown(entries: list[dict], glossary: dict, problems: list[str]) -> str:
+    total = len(entries)
+    reviewed = sum(e["sensitivity_reviewed"] for e in entries)
+    described = sum(bool(e["description"]) for e in entries)
+    out = [
+        "# Data catalog",
+        "",
+        f"_Generated by `src/catalog.py` on {date.today().isoformat()}. Do not edit by hand: "
+        "change `glossary.yaml` or `classification_review.csv` and re-run._",
+        "",
+        "All data is synthetic.",
+        "",
+        "## Coverage",
+        "",
+        "| Measure | Value |",
+        "|---|---|",
+        f"| Columns | {total} |",
+        f"| With a business description | {described}/{total} |",
+        f"| Sensitivity label reviewed by a person | {reviewed}/{total} |",
+        f"| Completeness problems | {len(problems)} |",
+        "",
+    ]
+    if problems:
+        out += ["Problems to fix:", ""] + [f"- {p}" for p in problems] + [""]
+
+    out += ["## Business glossary", "", "| Term | Definition |", "|---|---|"]
+    out += [f"| {term} | {definition} |" for term, definition in glossary.get("terms", {}).items()]
+    out += ["", "## Lineage", "", "```mermaid", "flowchart LR"]
+    for link in glossary.get("lineage", []):
+        src_t, dst_t = link["from"].split(".")[0], link["to"].split(".")[0]
+        out.append(f'    {src_t} -->|"{link["relationship"]}"| {dst_t}')
+    out += ["```", ""]
+
+    tables = glossary.get("tables", {})
+    for table in dict.fromkeys(e["table"] for e in entries):
+        t = tables.get(table, {})
+        rows = next(e["row_count"] for e in entries if e["table"] == table)
+        out += [
+            f"## {table}",
+            "",
+            t.get("description", "_No description._"),
+            "",
+            f"- **Data owner:** {t.get('data_owner', '_none_')}",
+            f"- **Data steward:** {t.get('data_steward', '_none_')}",
+            f"- **Grain:** {t.get('grain', '_unknown_')}",
+            f"- **Rows:** {rows:,}",
+            "",
+            "| Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |",
+            "|---|---|---|---|---:|---:|---|---|",
+        ]
+        for e in (e for e in entries if e["table"] == table):
+            label = e["sensitivity"] or "_none_"
+            if e["sensitivity"] and not e["sensitivity_reviewed"]:
+                label += " (unreviewed)"
+            out.append(f"| `{e['column']}` | {e['description'] or '_missing_'} | {e['data_type']} | "
+                       f"{label} | {e['pct_missing']:.1f} | {e['distinct_values']:,} | "
+                       f"{_fmt(e['min'])} | {_fmt(e['max'])} |")
+        out.append("")
+    return "\n".join(out)
+
+
+def main():
+    if not DB_PATH.exists():
+        sys.exit(f"{DB_PATH} not found. Run python3 src/generate_data.py first.")
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    glossary = load_glossary()
+    entries = build_catalog(con, glossary, load_labels())
+    problems = check_completeness(entries, glossary)
+
+    CATALOG_MD.write_text(render_markdown(entries, glossary, problems))
+    CATALOG_JSON.write_text(json.dumps(entries, indent=2, default=str) + "\n")
+
+    total = len(entries)
+    reviewed = sum(e["sensitivity_reviewed"] for e in entries)
+    print(f"Catalog written: {CATALOG_MD.relative_to(ROOT)}, {CATALOG_JSON.relative_to(ROOT)}")
+    print(f"  {total} columns across {len({e['table'] for e in entries})} tables")
+    print(f"  descriptions: {sum(bool(e['description']) for e in entries)}/{total}")
+    print(f"  owner + steward: {sum(bool(e['data_owner'] and e['data_steward']) for e in entries)}/{total}")
+    print(f"  sensitivity labels: {sum(bool(e['sensitivity']) for e in entries)}/{total} "
+          f"({reviewed} reviewed by a person)")
+    if problems:
+        print(f"\n{len(problems)} completeness problem(s):")
+        for p in problems:
+            print(f"  - {p}")
+        sys.exit(1)
+    print("  no completeness problems")
+
+
+if __name__ == "__main__":
+    main()
