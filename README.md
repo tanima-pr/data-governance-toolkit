@@ -1,5 +1,7 @@
 # Data Governance Toolkit
 
+[![CI](https://github.com/tanima-pr/data-governance-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/tanima-pr/data-governance-toolkit/actions/workflows/ci.yml)
+
 A small, working version of what a data governance team does day to day, built on **synthetic
 insurance data** (customers, policies and claims):
 
