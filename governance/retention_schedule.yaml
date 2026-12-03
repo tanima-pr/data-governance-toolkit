@@ -1,0 +1,57 @@
+# Retention schedule.
+#
+# ILLUSTRATIVE ONLY. These periods are not legal advice and are not TD's or any insurer's actual
+# schedule. Real periods come from legal and compliance review of tax, insurance, privacy (PIPEDA,
+# Quebec Law 25) and limitation-period rules.
+#
+# How a rule works
+#   A record expires when trigger_column + retention_years <= the as-of date.
+#   blocked_by keeps a parent record while child records that reference it are still retained,
+#   so a policy is never disposed of while one of its claims still has to be kept.
+#   Rules run in the order listed (children before parents), in one transaction.
+#
+# Actions
+#   archive - copy the record to the archive schema, then remove it from the live table.
+#   delete  - remove the record. Used for personal data, which shouldn't be kept longer than needed.
+# Every disposed record is written to audit.disposition_log.
+
+rules:
+  - id: CLM-01
+    description: Closed claims are kept 7 years after closing, then archived.
+    table: claims
+    key: claim_id
+    trigger_column: closed_date
+    retention_years: 7
+    action: archive
+
+  - id: POL-01
+    description: Policies are kept 7 years after cover ends and while any of their claims are kept, then archived.
+    table: policies
+    key: policy_id
+    trigger_column: end_date
+    retention_years: 7
+    action: archive
+    blocked_by:
+      - table: claims
+        column: policy_id
+
+  - id: CUS-01
+    description: >-
+      Customer personal data is deleted once the customer has no retained policies and the
+      record is more than 7 years old.
+    table: customers
+    key: customer_id
+    trigger_column: created_date
+    retention_years: 7
+    action: delete
+    blocked_by:
+      - table: policies
+        column: customer_id
+
+# Legal holds override every rule: a held record is never disposed of, even if it has expired.
+# Typical reasons are litigation, a regulator's request or a fraud investigation.
+legal_holds:
+  - table: claims
+    record_id: CL00000
+    reason: Illustrative hold - claim under litigation
+    placed_on: 2026-11-15

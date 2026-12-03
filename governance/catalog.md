@@ -40,16 +40,16 @@ One row per claim made against a policy.
 - **Data owner:** Head of Claims
 - **Data steward:** Claims Data Steward
 - **Grain:** one row per claim_id
-- **Rows:** 1,200
+- **Rows:** 623
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `claim_id` | Unique identifier for a claim. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 1,200 |  |  |
-| `policy_id` | The policy the claim is made under. References policies.policy_id. | VARCHAR | Internal (unreviewed) | 0.0 | 1,200 |  |  |
-| `opened_date` | Date the claim was reported. | DATE | Internal (unreviewed) | 0.0 | 1,072 | 2012-02-29 | 2027-11-12 |
-| `closed_date` | Date the claim was settled or closed. Starts the retention clock. | DATE | Internal (unreviewed) | 0.0 | 1,080 | 2012-05-05 | 2028-01-26 |
-| `amount` | Amount paid or reserved for the claim, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 1,200 | 212.29 | 49,940.54 |
-| `adjuster_notes` | Free-text notes written by the adjuster. May contain personal or health details. | VARCHAR | Confidential (unreviewed) | 0.0 | 1,200 |  |  |
+| `claim_id` | Unique identifier for a claim. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 623 |  |  |
+| `policy_id` | The policy the claim is made under. References policies.policy_id. | VARCHAR | Internal (unreviewed) | 0.0 | 623 |  |  |
+| `opened_date` | Date the claim was reported. | DATE | Internal (unreviewed) | 0.0 | 557 | 2013-12-11 | 2027-11-12 |
+| `closed_date` | Date the claim was settled or closed. Starts the retention clock. | DATE | Internal (unreviewed) | 0.0 | 564 | 2013-12-21 | 2028-01-26 |
+| `amount` | Amount paid or reserved for the claim, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 623 | 212.29 | 49,822.62 |
+| `adjuster_notes` | Free-text notes written by the adjuster. May contain personal or health details. | VARCHAR | Confidential (unreviewed) | 0.0 | 623 |  |  |
 
 ## customers
 
@@ -58,18 +58,18 @@ One row per customer record. Holds the personal details used to contact and iden
 - **Data owner:** Head of Customer Operations
 - **Data steward:** Customer Data Steward
 - **Grain:** one row per customer_id
-- **Rows:** 2,015
+- **Rows:** 1,561
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `customer_id` | Unique identifier for a customer record. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 2,015 |  |  |
-| `full_name` | Customer's full legal name. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,974 | (hidden) | (hidden) |
-| `email` | Customer's email address, used for policy documents and notices. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,967 | (hidden) | (hidden) |
-| `phone` | Customer's main phone number. | VARCHAR | Restricted (unreviewed) | 0.0 | 2,000 | (hidden) | (hidden) |
-| `date_of_birth` | Customer's date of birth. Used for age-based pricing and identity checks. | DATE | Restricted (unreviewed) | 2.0 | 1,897 | (hidden) | (hidden) |
-| `postal_code` | Postal code of the customer's mailing address. | VARCHAR | Confidential (unreviewed) | 0.0 | 2,000 |  |  |
+| `customer_id` | Unique identifier for a customer record. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 1,561 |  |  |
+| `full_name` | Customer's full legal name. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,532 | (hidden) | (hidden) |
+| `email` | Customer's email address, used for policy documents and notices. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,527 | (hidden) | (hidden) |
+| `phone` | Customer's main phone number. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,549 | (hidden) | (hidden) |
+| `date_of_birth` | Customer's date of birth. Used for age-based pricing and identity checks. | DATE | Restricted (unreviewed) | 2.0 | 1,483 | (hidden) | (hidden) |
+| `postal_code` | Postal code of the customer's mailing address. | VARCHAR | Confidential (unreviewed) | 0.0 | 1,549 |  |  |
 | `province` | Two-letter code of the province or territory the customer lives in. | VARCHAR | Confidential (unreviewed) | 0.0 | 13 |  |  |
-| `created_date` | Date the customer record was created. | DATE | Internal (unreviewed) | 0.0 | 1,673 | 2012-01-11 | 2026-11-29 |
+| `created_date` | Date the customer record was created. | DATE | Internal (unreviewed) | 0.0 | 1,344 | 2012-01-11 | 2026-11-29 |
 
 ## policies
 
@@ -78,13 +78,13 @@ One row per policy. Links each policy to the customer who holds it.
 - **Data owner:** Head of Underwriting
 - **Data steward:** Policy Data Steward
 - **Grain:** one row per policy_id
-- **Rows:** 3,000
+- **Rows:** 1,644
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `policy_id` | Unique identifier for a policy. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 3,000 |  |  |
-| `customer_id` | The customer who holds the policy. References customers.customer_id. | VARCHAR | Internal (unreviewed) | 0.0 | 1,581 |  |  |
+| `policy_id` | Unique identifier for a policy. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 1,644 |  |  |
+| `customer_id` | The customer who holds the policy. References customers.customer_id. | VARCHAR | Internal (unreviewed) | 0.0 | 1,135 |  |  |
 | `product` | Line of business the policy belongs to (Auto, Home, Life or Travel). | VARCHAR | Confidential (unreviewed) | 0.0 | 4 |  |  |
-| `annual_premium` | Premium charged for one year of cover, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 2,987 | 300.72 | 3,997.95 |
-| `start_date` | Date cover begins. | DATE | Internal (unreviewed) | 0.0 | 2,304 | 2012-01-02 | 2026-11-30 |
-| `end_date` | Date cover ends (one year after start_date). | DATE | Internal (unreviewed) | 0.0 | 2,304 | 2013-01-01 | 2027-11-30 |
+| `annual_premium` | Premium charged for one year of cover, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 1,643 | 300.72 | 3,997.95 |
+| `start_date` | Date cover begins. | DATE | Internal (unreviewed) | 0.0 | 1,275 | 2013-05-04 | 2026-11-30 |
+| `end_date` | Date cover ends (one year after start_date). | DATE | Internal (unreviewed) | 0.0 | 1,275 | 2014-05-04 | 2027-11-30 |

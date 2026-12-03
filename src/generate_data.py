@@ -45,6 +45,9 @@ def claims(pol):
 if __name__ == "__main__":
     c = customers(); p = policies(c); cl = claims(p)
     con = duckdb.connect("data/governance.duckdb")
+    # Start clean: regenerating the data also resets the Day 4 archive and audit log.
+    con.execute("drop schema if exists archive cascade")
+    con.execute("drop schema if exists audit cascade")
     for name, df in {"customers": c, "policies": p, "claims": cl}.items():
         con.execute(f"create or replace table {name} as select * from df")
         print(f"{name}: {len(df):,} rows")
