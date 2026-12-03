@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -v
+
+      - name: Generate synthetic data
+        run: python src/generate_data.py
+
+      - name: Classify columns (rules only, no API key needed)
+        run: python src/classify.py
+
+      - name: Build catalog (fails if any column lacks a description, owner or label)
+        run: python src/catalog.py
+
+      - name: Retention dry run
+        run: python src/retention.py
+
+      - name: Retention execute
+        run: python src/retention.py --execute
+
+      - name: Retention is idempotent (second run disposes of nothing)
+        run: python src/retention.py --execute | tee second_run.txt && grep -q "^0 record(s) disposed of" second_run.txt
+
+      - name: Data quality checks and issue log
+        run: python src/quality.py
+
+      - name: Export dashboard metrics
+        run: python src/metrics.py

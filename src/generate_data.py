@@ -1,6 +1,7 @@
 """Generate synthetic customers, policies and claims with planted data-quality and retention problems."""
 import random
 from datetime import date, timedelta
+from pathlib import Path
 import duckdb, pandas as pd
 from faker import Faker
 
@@ -44,7 +45,9 @@ def claims(pol):
 
 if __name__ == "__main__":
     c = customers(); p = policies(c); cl = claims(p)
-    con = duckdb.connect("data/governance.duckdb")
+    db_path = Path(__file__).resolve().parent.parent / "data" / "governance.duckdb"
+    db_path.parent.mkdir(exist_ok=True)  # data/ is gitignored, so a fresh clone has no folder
+    con = duckdb.connect(str(db_path))
     # Start clean: regenerating the data also resets the Day 4 archive and audit log.
     con.execute("drop schema if exists archive cascade")
     con.execute("drop schema if exists audit cascade")

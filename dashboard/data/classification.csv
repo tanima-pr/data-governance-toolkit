@@ -1,0 +1,21 @@
+table,column,sensitivity,reviewed,data_owner,data_steward
+claims,claim_id,Internal,False,Head of Claims,Claims Data Steward
+claims,policy_id,Internal,False,Head of Claims,Claims Data Steward
+claims,opened_date,Internal,False,Head of Claims,Claims Data Steward
+claims,closed_date,Internal,False,Head of Claims,Claims Data Steward
+claims,amount,Confidential,False,Head of Claims,Claims Data Steward
+claims,adjuster_notes,Confidential,False,Head of Claims,Claims Data Steward
+customers,customer_id,Internal,False,Head of Customer Operations,Customer Data Steward
+customers,full_name,Restricted,False,Head of Customer Operations,Customer Data Steward
+customers,email,Restricted,False,Head of Customer Operations,Customer Data Steward
+customers,phone,Restricted,False,Head of Customer Operations,Customer Data Steward
+customers,date_of_birth,Restricted,False,Head of Customer Operations,Customer Data Steward
+customers,postal_code,Confidential,False,Head of Customer Operations,Customer Data Steward
+customers,province,Confidential,False,Head of Customer Operations,Customer Data Steward
+customers,created_date,Internal,False,Head of Customer Operations,Customer Data Steward
+policies,policy_id,Internal,False,Head of Underwriting,Policy Data Steward
+policies,customer_id,Internal,False,Head of Underwriting,Policy Data Steward
+policies,product,Confidential,False,Head of Underwriting,Policy Data Steward
+policies,annual_premium,Confidential,False,Head of Underwriting,Policy Data Steward
+policies,start_date,Internal,False,Head of Underwriting,Policy Data Steward
+policies,end_date,Internal,False,Head of Underwriting,Policy Data Steward

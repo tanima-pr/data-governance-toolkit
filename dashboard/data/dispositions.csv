@@ -1,0 +1,4 @@
+rule_id,table_name,action,run_date,records
+CLM-01,claims,archive,2026-12-03,577
+CUS-01,customers,delete,2026-12-03,454
+POL-01,policies,archive,2026-12-03,1356
