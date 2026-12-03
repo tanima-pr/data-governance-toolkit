@@ -103,11 +103,11 @@ next 12 months. Build steps: [dashboard/POWER_BI.md](dashboard/POWER_BI.md).
 |---|---|
 | Columns catalogued, with description, owner and steward | 20 / 20 |
 | Classification coverage | 100% (17 by rules, 3 flagged for review) |
-| Labels reviewed by a person | 0 / 20, in progress |
+| Labels reviewed by a person | 20 / 20 (5 changed from the suggestion) |
 | Records disposed of | 2,387 (577 claims archived, 1,356 policies archived, 454 customers deleted) |
 | Records kept on legal hold | 1 |
 | Records due for disposition in the next 12 months | 427 |
-| Quality checks | 11 run, 6 failing → 6 open issues |
+| Quality checks | 11 run, 5 failing → 5 open issues, 1 resolved |
 | Tests | 39 passing |
 
 **A finding that wasn't planted:** profiling in the catalog showed claims dated after the data's as-of date.

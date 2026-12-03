@@ -10,7 +10,7 @@ All data is synthetic.
 |---|---|
 | Columns | 20 |
 | With a business description | 20/20 |
-| Sensitivity label reviewed by a person | 0/20 |
+| Sensitivity label reviewed by a person | 20/20 |
 | Completeness problems | 0 |
 
 ## Business glossary
@@ -44,12 +44,12 @@ One row per claim made against a policy.
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `claim_id` | Unique identifier for a claim. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 623 |  |  |
-| `policy_id` | The policy the claim is made under. References policies.policy_id. | VARCHAR | Internal (unreviewed) | 0.0 | 623 |  |  |
-| `opened_date` | Date the claim was reported. | DATE | Internal (unreviewed) | 0.0 | 557 | 2013-12-11 | 2027-11-12 |
-| `closed_date` | Date the claim was settled or closed. Starts the retention clock. | DATE | Internal (unreviewed) | 0.0 | 564 | 2013-12-21 | 2028-01-26 |
-| `amount` | Amount paid or reserved for the claim, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 623 | 212.29 | 49,822.62 |
-| `adjuster_notes` | Free-text notes written by the adjuster. May contain personal or health details. | VARCHAR | Confidential (unreviewed) | 0.0 | 623 |  |  |
+| `claim_id` | Unique identifier for a claim. Primary key. | VARCHAR | Internal | 0.0 | 623 |  |  |
+| `policy_id` | The policy the claim is made under. References policies.policy_id. | VARCHAR | Internal | 0.0 | 623 |  |  |
+| `opened_date` | Date the claim was reported. | DATE | Internal | 0.0 | 557 | 2013-12-11 | 2027-11-12 |
+| `closed_date` | Date the claim was settled or closed. Starts the retention clock. | DATE | Internal | 0.0 | 564 | 2013-12-21 | 2028-01-26 |
+| `amount` | Amount paid or reserved for the claim, in Canadian dollars. | DOUBLE | Confidential | 0.0 | 623 | 212.29 | 49,822.62 |
+| `adjuster_notes` | Free-text notes written by the adjuster. May contain personal or health details. | VARCHAR | Restricted | 0.0 | 623 | (hidden) | (hidden) |
 
 ## customers
 
@@ -62,14 +62,14 @@ One row per customer record. Holds the personal details used to contact and iden
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `customer_id` | Unique identifier for a customer record. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 1,561 |  |  |
-| `full_name` | Customer's full legal name. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,532 | (hidden) | (hidden) |
-| `email` | Customer's email address, used for policy documents and notices. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,527 | (hidden) | (hidden) |
-| `phone` | Customer's main phone number. | VARCHAR | Restricted (unreviewed) | 0.0 | 1,549 | (hidden) | (hidden) |
-| `date_of_birth` | Customer's date of birth. Used for age-based pricing and identity checks. | DATE | Restricted (unreviewed) | 2.0 | 1,483 | (hidden) | (hidden) |
-| `postal_code` | Postal code of the customer's mailing address. | VARCHAR | Confidential (unreviewed) | 0.0 | 1,549 |  |  |
-| `province` | Two-letter code of the province or territory the customer lives in. | VARCHAR | Confidential (unreviewed) | 0.0 | 13 |  |  |
-| `created_date` | Date the customer record was created. | DATE | Internal (unreviewed) | 0.0 | 1,344 | 2012-01-11 | 2026-11-29 |
+| `customer_id` | Unique identifier for a customer record. Primary key. | VARCHAR | Confidential | 0.0 | 1,561 |  |  |
+| `full_name` | Customer's full legal name. | VARCHAR | Restricted | 0.0 | 1,532 | (hidden) | (hidden) |
+| `email` | Customer's email address, used for policy documents and notices. | VARCHAR | Restricted | 0.0 | 1,527 | (hidden) | (hidden) |
+| `phone` | Customer's main phone number. | VARCHAR | Restricted | 0.0 | 1,549 | (hidden) | (hidden) |
+| `date_of_birth` | Customer's date of birth. Used for age-based pricing and identity checks. | DATE | Restricted | 2.0 | 1,483 | (hidden) | (hidden) |
+| `postal_code` | Postal code of the customer's mailing address. | VARCHAR | Confidential | 0.0 | 1,549 |  |  |
+| `province` | Two-letter code of the province or territory the customer lives in. | VARCHAR | Internal | 0.0 | 13 |  |  |
+| `created_date` | Date the customer record was created. | DATE | Internal | 0.0 | 1,344 | 2012-01-11 | 2026-11-29 |
 
 ## policies
 
@@ -82,9 +82,9 @@ One row per policy. Links each policy to the customer who holds it.
 
 | Column | Description | Type | Sensitivity | % missing | Distinct | Min | Max |
 |---|---|---|---|---:|---:|---|---|
-| `policy_id` | Unique identifier for a policy. Primary key. | VARCHAR | Internal (unreviewed) | 0.0 | 1,644 |  |  |
-| `customer_id` | The customer who holds the policy. References customers.customer_id. | VARCHAR | Internal (unreviewed) | 0.0 | 1,135 |  |  |
-| `product` | Line of business the policy belongs to (Auto, Home, Life or Travel). | VARCHAR | Confidential (unreviewed) | 0.0 | 4 |  |  |
-| `annual_premium` | Premium charged for one year of cover, in Canadian dollars. | DOUBLE | Confidential (unreviewed) | 0.0 | 1,643 | 300.72 | 3,997.95 |
-| `start_date` | Date cover begins. | DATE | Internal (unreviewed) | 0.0 | 1,275 | 2013-05-04 | 2026-11-30 |
-| `end_date` | Date cover ends (one year after start_date). | DATE | Internal (unreviewed) | 0.0 | 1,275 | 2014-05-04 | 2027-11-30 |
+| `policy_id` | Unique identifier for a policy. Primary key. | VARCHAR | Internal | 0.0 | 1,644 |  |  |
+| `customer_id` | The customer who holds the policy. References customers.customer_id. | VARCHAR | Confidential | 0.0 | 1,135 |  |  |
+| `product` | Line of business the policy belongs to (Auto, Home, Life or Travel). | VARCHAR | Internal | 0.0 | 4 |  |  |
+| `annual_premium` | Premium charged for one year of cover, in Canadian dollars. | DOUBLE | Confidential | 0.0 | 1,643 | 300.72 | 3,997.95 |
+| `start_date` | Date cover begins. | DATE | Internal | 0.0 | 1,275 | 2013-05-04 | 2026-11-30 |
+| `end_date` | Date cover ends (one year after start_date). | DATE | Internal | 0.0 | 1,275 | 2014-05-04 | 2027-11-30 |

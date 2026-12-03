@@ -9,11 +9,14 @@ dashboard shows your reviewed labels instead of 0%.
 ## 0. Refresh the data (on the Mac)
 
 ```bash
-python3 src/classify.py     # picks up your reviewed labels
+python3 src/classify.py
 python3 src/catalog.py
-python3 src/quality.py      # GOV-02 moves to Resolved once all 20 labels are reviewed
-python3 src/metrics.py      # rewrites dashboard/data/*.csv
+python3 src/quality.py
+python3 src/metrics.py
 ```
+
+`classify.py` picks up your reviewed labels, `quality.py` moves GOV-02 to Resolved once all 20 are
+reviewed, and `metrics.py` rewrites `dashboard/data/*.csv`.
 
 Then get the five CSVs onto the Windows machine: push to GitHub and download the repo as a ZIP,
 or copy the `dashboard/data` folder with OneDrive or a USB stick.
